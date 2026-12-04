@@ -71,6 +71,28 @@ class ServerTest(TestCase):
         super().setUp()
         ServerTest.QUERY_BAR = 5
 
+    def test_call_doesnt_log_credentials(self):
+        atproto_server = Server()
+
+        @atproto_server.method('com.atproto.server.createSession')
+        def create_session(input):
+            return {
+                'did': 'did:plc:alice',
+                'handle': 'alice.example',
+                'accessJwt': 'towkin',
+                'refreshJwt': 'towkin',
+            }
+
+        with self.assertLogs('lexrpc', level='DEBUG') as logs:
+            atproto_server.call('com.atproto.server.createSession', {
+                'identifier': 'alice.example',
+                'password': 'hunter2',
+            })
+
+        output = '\n'.join(logs.output)
+        self.assertNotIn('hunter2', output)
+        self.assertNotIn('towkin', output)
+
     def test_procedure(self):
         input = {
             'foo': 'xyz',

@@ -12,6 +12,12 @@ from multiformats import CID
 
 logger = logging.getLogger(__name__)
 
+# inputs and outputs of these methods often include passwords, tokens, etc
+SENSITIVE_NSID_PREFIXES = (
+    'com.atproto.server.',
+    'com.atproto.identity.signPlcOperation',
+)
+
 METHOD_TYPES = frozenset((
     'query',
     'procedure',
@@ -754,7 +760,10 @@ class Base():
         return decoded
 
     @classmethod
-    def loggable(cls, val):
+    def loggable(cls, val, nsid=None):
+        if nsid and nsid.startswith(SENSITIVE_NSID_PREFIXES):
+            return '<omitted>'
+
         return (
             f'{len(val)} bytes' if isinstance(val, bytes)
             else val[:100] if isinstance(val, str)

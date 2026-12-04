@@ -538,12 +538,30 @@ class ClientTest(TestCase):
         }
 
         client = Client()
-        client.com.atproto.server.createSession(input)
+        with self.assertLogs('lexrpc', level='DEBUG') as logs:
+            client.com.atproto.server.createSession(input)
         self.assertEqual(session, client.session)
+
+        output = '\n'.join(logs.output)
+        self.assertNotIn('hunter2', output)
+        self.assertNotIn('towkin', output)
 
         mock_post.assert_called_once_with(
             'https://bsky.social/xrpc/com.atproto.server.createSession',
             json=input, data=None, headers=HEADERS)
+
+    @patch('requests.Session.get', return_value=response({'foo': 'asdf'}))
+    def test_call_doesnt_log_credentials(self, _):
+        class TokenAuth(AuthBase):
+            def __repr__(self):
+                return 'TokenAuth(sekret)'
+
+        for client in (Client('http://ser.ver', lexicons=LEXICONS, auth=TokenAuth()),
+                       Client('http://ser.ver', lexicons=LEXICONS,
+                              access_token='sekret')):
+            with self.assertLogs('lexrpc', level='DEBUG') as logs:
+                client.call('io.example.query', {}, x='y')
+            self.assertNotIn('sekret', '\n'.join(logs.output))
 
     def test_not_both_auth_and_session(self):
         with self.assertRaises(AssertionError):

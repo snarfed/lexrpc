@@ -230,6 +230,7 @@ Here's how to package, test, and ship a new release.
 * `Base`:
   * Speed up constructor from ~8ms to ~13µs by not copying or validating bundled lexicons.
   * Bug fix for lexicon validation for the `record`, `parameters`, `input`, `output`, and `message` fields.
+* `Client`, `Server`: don't log credentials: `Authorization` headers, `auth` objects, or the inputs and outputs of `com.atproto.server.*` and `com.atproto.identity.signPlcOperation` methods.
 * Updated bundled lexicons:
   * `app.bsky`, `chat.bsky`, and `network.bsky`, from [bluesky-social/bsky@297ceac](https://github.com/bluesky-social/bsky/commit/297ceaccce68f93dcef1e2269eb5fca16bf7f2ed).
   * `com.atproto` and `tools.ozone`, from [bluesky-social/atproto@b43dd14](https://github.com/bluesky-social/atproto/commit/b43dd14e0b1ca2aff9d6470d9a5d726c9be301fb).
