@@ -97,7 +97,9 @@ class Server(Base):
           ValidationError: if the parameters, input, or returned output don't
             validate against the method's schemas
         """
-        logger.debug(f'{nsid}: {params} {self.loggable(input, nsid=nsid)}')
+        if logger.isEnabledFor(logging.DEBUG):
+            # only do expensive serialization if we'll actually log it
+            logger.debug(f'{nsid}: {params} {self.loggable(input, nsid=nsid)}')
 
         fn = self._methods.get(nsid)
         if not fn:
@@ -128,5 +130,7 @@ class Server(Base):
                     yield header, payload
             return validator()
         else:
-            logger.debug(f'Returning {self.loggable(output, nsid=nsid)}')
+            if logger.isEnabledFor(logging.DEBUG):
+                # only do expensive serialization if we'll actually log it
+                logger.debug(f'Returning {self.loggable(output, nsid=nsid)}')
             return self.validate(nsid, 'output', output)
