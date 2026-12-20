@@ -14,7 +14,9 @@ jobs:
 
       - restore_cache:
           keys:
-            - venv-2-{{ .Branch }}
+            - venv-3-{{ .Branch }}-{{ checksum "pyproject.toml" }}
+            - venv-3-{{ .Branch }}-
+            - venv-3-
 
       - run:
           name: Python dependencies
@@ -38,9 +40,12 @@ jobs:
             flake8 --select=F811 lexrpc/tests/test_*.py
 
       - save_cache:
-          key: venv-2-{{ .Branch }}
+          key: venv-3-{{ .Branch }}-{{ checksum "pyproject.toml" }}
           paths:
-            - /home/circleci/.pyenv
+            # only cache pip downloads, not installed packages in ~/.pyenv. cimg/python
+            # has its own packages there, and restoring a cache on top of a newer image
+            # mixes files from different versions of the same package.
+            - /home/circleci/.cache/pip
 
       - store_artifacts:
           path: /tmp/coverage_html
