@@ -360,6 +360,23 @@ class ClientTest(TestCase):
             },
         )
 
+    @patch.dict(client.DEFAULT_HEADERS)
+    @patch('requests.Session.get', return_value=response({'foo': 'asdf', 'bar': 3}))
+    def test_set_user_agent(self, mock_get):
+        client.set_user_agent('Fooey')
+
+        Client('http://ser.ver', lexicons=LEXICONS).io.example.query({})
+        mock_get.assert_called_once_with(
+            'http://ser.ver/xrpc/io.example.query',
+            json=None, data=None, headers={**HEADERS, 'User-Agent': 'Fooey'})
+
+        mock_get.reset_mock()
+        Client('http://ser.ver', lexicons=LEXICONS, headers={'User-Agent': 'Bar'}
+               ).io.example.query({})
+        mock_get.assert_called_once_with(
+            'http://ser.ver/xrpc/io.example.query',
+            json=None, data=None, headers={**HEADERS, 'User-Agent': 'Bar'})
+
     @patch('requests.Session.get')
     def test_client_headers_override_content_type(self, mock_get):
         output = {'foo': 'asdf', 'bar': 3}

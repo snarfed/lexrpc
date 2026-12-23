@@ -33,6 +33,18 @@ TOKEN_ERRORS = (
 )
 
 
+def set_user_agent(val):
+    """Sets the default ``User-Agent`` header for :class:`Client`.
+
+    Only applies to clients created afterward. Individual clients can override it
+    with the ``headers`` constructor kwarg.
+
+    Args:
+      val (str)
+    """
+    DEFAULT_HEADERS['User-Agent'] = val
+
+
 class _NsidClient():
     """Internal helper class to implement dynamic attribute-based method calls.
 
