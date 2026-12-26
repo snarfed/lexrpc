@@ -232,7 +232,8 @@ class Client(Base):
 
         if logger.isEnabledFor(logging.DEBUG):
             # only do expensive serialization if we'll actually log it
-            loggable_headers = {k: v for k, v in headers.items() if k != 'Authorization'}
+            loggable_headers = {k: v for k, v in headers.items()
+                                if k.lower() != 'authorization'}
             loggable_kwargs = {k: v for k, v in requests_kwargs.items() if k != 'auth'}
             logger.debug(f'requests.{"get" if type == "query" else "post"} {url} {params_str} {self.loggable(input, nsid=nsid)} {loggable_headers} {loggable_kwargs}')
 
