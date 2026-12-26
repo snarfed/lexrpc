@@ -225,6 +225,15 @@ Here's how to package, test, and ship a new release.
 
 ## Changelog
 
+### 4.0 - unreleased
+
+_Breaking changes:_
+
+* Drop support for Python 3.9 and 3.10. Python 3.11 is now the minimum.
+
+_Non-breaking changes:_
+
+
 ### 3.1 - 2026-12-26
 
 * `Base`:

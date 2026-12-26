@@ -586,79 +586,79 @@ class Base():
 
         check(val)
 
-        # TODO: switch to match once we require Python 3.10+
-        if format == 'at-identifier':
-            check(DID_RE.fullmatch(val) or DOMAIN_RE.fullmatch(val.lower()))
+        match format:
+            case 'at-identifier':
+                check(DID_RE.fullmatch(val) or DOMAIN_RE.fullmatch(val.lower()))
 
-        elif format == 'at-uri':
-            check(len(val) < 8 * 1024)
-            check(AT_URI_RE.fullmatch(val) or SPACE_URI_RE.fullmatch(val))
-            check('/./' not in val
-                  and '/../' not in val
-                  and not val.endswith('/.')
-                  and not val.endswith('/..'))
+            case 'at-uri':
+                check(len(val) < 8 * 1024)
+                check(AT_URI_RE.fullmatch(val) or SPACE_URI_RE.fullmatch(val))
+                check('/./' not in val
+                      and '/../' not in val
+                      and not val.endswith('/.')
+                      and not val.endswith('/..'))
 
-        elif format == 'cid':
-            # ideally I'd use CID.decode here, but it doesn't support CIDv5,
-            # it's too strict about padding, etc.
-            check(CID_RE.fullmatch(val))
+            case 'cid':
+                # ideally I'd use CID.decode here, but it doesn't support CIDv5,
+                # it's too strict about padding, etc.
+                check(CID_RE.fullmatch(val))
 
-        elif format == 'datetime':
-            check('T' in val)
+            case 'datetime':
+                check('T' in val)
 
-            orig_val = val
-            # timezone is required
-            val = re.sub(r'([+-][0-9]{2}:[0-9]{2}|Z)$', '', orig_val)
-            check(val != orig_val)
+                orig_val = val
+                # timezone is required
+                val = re.sub(r'([+-][0-9]{2}:[0-9]{2}|Z)$', '', orig_val)
+                check(val != orig_val)
 
-            # strip fractional seconds
-            val = re.sub(r'\.[0-9]+$', '', val)
+                # strip fractional seconds
+                val = re.sub(r'\.[0-9]+$', '', val)
 
-            try:
-                datetime.fromisoformat(val)
-            except ValueError:
-                check(False)
+                try:
+                    datetime.fromisoformat(val)
+                except ValueError:
+                    check(False)
 
-        elif format == 'did':
-            check(DID_RE.fullmatch(val))
+            case 'did':
+                check(DID_RE.fullmatch(val))
 
-        elif format == 'nsid':
-            check(len(val) <= 317)
-            check(NSID_RE.fullmatch(val) and '.' in val)
+            case 'nsid':
+                check(len(val) <= 317)
+                check(NSID_RE.fullmatch(val) and '.' in val)
 
-        elif format in 'handle':
-            check(len(val) <= 253)
-            check(DOMAIN_RE.fullmatch(val.lower()))
+            case 'handle':
+                check(len(val) <= 253)
+                check(DOMAIN_RE.fullmatch(val.lower()))
 
-        elif format == 'tid':
-            check(TID_RE.fullmatch(val))
-            # high bit, big-endian, can't be 1
-            check(not ord(val[0]) & 0x40)
+            case 'tid':
+                check(TID_RE.fullmatch(val))
+                # high bit, big-endian, can't be 1
+                check(not ord(val[0]) & 0x40)
 
-        elif format == 'record-key':
-            check(val not in ('.', '..') and RKEY_RE.fullmatch(val))
+            case 'record-key':
+                check(val not in ('.', '..') and RKEY_RE.fullmatch(val))
 
-        elif format == 'space-ref':
-            match = SPACE_REF_RE.fullmatch(val)
-            check(match and match['skey'] not in ('.', '..'))
+            case 'space-ref':
+                match = SPACE_REF_RE.fullmatch(val)
+                check(match and match['skey'] not in ('.', '..'))
 
-        elif format == 'uri':
-            check(len(val) < 8 * 1024)
-            check(' ' not in val)
-            try:
-                parsed = urlparse(val)
-            except ValueError as e:
-                raise ValidationError(f"Couldn't parse URI {val}")
-            check(parsed.scheme
-                  and parsed.scheme[0].lower() in string.ascii_lowercase
-                  and (parsed.netloc or parsed.path or parsed.query
-                       or parsed.fragment))
+            case 'uri':
+                check(len(val) < 8 * 1024)
+                check(' ' not in val)
+                try:
+                    parsed = urlparse(val)
+                except ValueError as e:
+                    raise ValidationError(f"Couldn't parse URI {val}")
+                check(parsed.scheme
+                      and parsed.scheme[0].lower() in string.ascii_lowercase
+                      and (parsed.netloc or parsed.path or parsed.query
+                           or parsed.fragment))
 
-        elif format == 'language':
-            check(LANG_RE.fullmatch(val))
+            case 'language':
+                check(LANG_RE.fullmatch(val))
 
-        else:
-            raise ValidationError(f'unknown format {format}')
+            case _:
+                raise ValidationError(f'unknown format {format}')
 
     @staticmethod
     def validate_mime_type(mime_type, accept, name=''):
