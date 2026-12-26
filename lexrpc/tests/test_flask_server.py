@@ -144,7 +144,7 @@ class XrpcEndpointTest(TestCase):
         resp = self.client.options('/xrpc/io.example.query')
         self.assertEqual(200, resp.status_code)
         self.assertEqual('*', resp.headers['Access-Control-Allow-Origin'])
-        self.assertEqual('', resp.text)
+        self.assertEqual('', resp.get_data(as_text=True))
 
     def test_no_params_input_output(self):
         resp = self.client.post('/xrpc/io.example.noParamsInputOutput')
@@ -527,7 +527,7 @@ class FallbackTest(TestCase):
             resp = self.client.options(f'/xrpc/{nsid}')
             self.assertEqual(200, resp.status_code)
             self.assertEqual('*', resp.headers['Access-Control-Allow-Origin'])
-            self.assertEqual('', resp.text)
+            self.assertEqual('', resp.get_data(as_text=True))
 
     def test_not_nsid_not_fallen_back(self):
         resp = self.client.post('/xrpc/not_an*nsid')

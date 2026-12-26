@@ -6,25 +6,40 @@ version: 2.1
 
 jobs:
   build:
+    parameters:
+      # which Python version and dependency resolution strategy to test:
+      # * highest: newest deps
+      # * lowest-direct: oldest direct deps at or above our version specifiers, to
+      #   make sure we don't use a feature added in a higher version of a dep than
+      #   we declare
+      python:
+        type: string
+      resolution:
+        type: enum
+        enum: [lowest-direct, highest]
+
     docker:
-      - image: cimg/python:3.11
+      - image: cimg/python:<< parameters.python >>
 
     steps:
       - checkout
 
       - restore_cache:
           keys:
-            - venv-3-{{ .Branch }}-{{ checksum "pyproject.toml" }}
-            - venv-3-{{ .Branch }}-
-            - venv-3-
+            - venv-3-<< parameters.python >>-<< parameters.resolution >>-{{ .Branch }}-{{ checksum "pyproject.toml" }}
+            - venv-3-<< parameters.python >>-<< parameters.resolution >>-{{ .Branch }}-
+            - venv-3-<< parameters.python >>-<< parameters.resolution >>-
 
       - run:
           name: Python dependencies
           command: |
-            pip install -U pip flake8
-            pip -V
-            pip install -U .[flask,tests]
-            pip install coverage coveralls
+            pip install -U uv
+
+            # --no-sources since our other repos aren't checked out here
+            uv pip install --system --no-sources --resolution=<< parameters.resolution >> '.[flask,tests]'
+
+            # install CI tools separately so lowest-direct doesn't downgrade them
+            uv pip install --system coverage coveralls flake8
 
       - run:
           name: Python tests
@@ -40,12 +55,26 @@ jobs:
             flake8 --select=F811 lexrpc/tests/test_*.py
 
       - save_cache:
-          key: venv-3-{{ .Branch }}-{{ checksum "pyproject.toml" }}
+          key: venv-3-<< parameters.python >>-<< parameters.resolution >>-{{ .Branch }}-{{ checksum "pyproject.toml" }}
           paths:
-            # only cache pip downloads, not installed packages in ~/.pyenv. cimg/python
+            # only cache uv and pip downloads, not installed packages in ~/.pyenv. cimg/python
             # has its own packages there, and restoring a cache on top of a newer image
             # mixes files from different versions of the same package.
+            - /home/circleci/.cache/uv
             - /home/circleci/.cache/pip
 
       - store_artifacts:
           path: /tmp/coverage_html
+
+workflows:
+  build:
+    jobs:
+      # both must pass
+      - build:
+          name: python-3.14
+          python: '3.14'
+          resolution: highest
+      - build:
+          name: python-3.11-lowest-direct
+          python: '3.11'
+          resolution: lowest-direct
