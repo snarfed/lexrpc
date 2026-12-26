@@ -225,7 +225,7 @@ Here's how to package, test, and ship a new release.
 
 ## Changelog
 
-### 3.1 - unreleased
+### 3.1 - 2026-12-26
 
 * `Base`:
   * Speed up constructor from ~8ms to ~13µs by not copying or validating bundled lexicons.

@@ -69,6 +69,13 @@ or use custom lexicons by passing them to the ``Client`` constructor:
    client = Client('my.server.com', lexicons=lexicons)
    output = client.com.example.my_procedure({'foo': 'bar'}, baz=5)
 
+Note that ``lexrpc`` does not resolve handles or DID documents to find a
+user’s PDS. You can use
+`arroba <https://github.com/snarfed/arroba>`__ to do that, eg
+`arroba.did.resolve <https://arroba.readthedocs.io/en/stable/source/arroba.html#arroba.did.resolve>`__
+and
+`resolve_handle <https://arroba.readthedocs.io/en/stable/source/arroba.html#arroba.did.resolve_handle>`__.
+
 Note that ``-`` characters in method NSIDs are converted to ``_``\ s, eg
 the call above is for the method ``com.example.my-procedure``.
 
@@ -221,7 +228,7 @@ Here’s how to package, test, and ship a new release.
     ``sh  uv build  twine upload -r pypitest dist/lexrpc-$ver.tar.gz dist/lexrpc-$ver-py3-none-any.whl``
 
 7.  Install from test.pypi.org.
-    ``sh  cd /tmp  python -m venv .venv  source .venv/bin/activate.csh  pip uninstall lexrpc # make sure we force pip to use the uploaded version  pip install -i https://test.pypi.org/simple --extra-index-url https://pypi.org/simple lexrpc==$ver``
+    ``sh  cd /tmp  python -m venv .venv  source .venv/bin/activate.csh  pip uninstall lexrpc # make sure we force pip to use the uploaded version  'pip' install -i https://test.pypi.org/simple --extra-index-url https://pypi.org/simple lexrpc==$ver``
 
 8.  Smoke test that the code trivially loads and runs.
     ``sh  python  # run test code below`` Test code to paste into the
@@ -267,6 +274,34 @@ Here’s how to package, test, and ship a new release.
 
 Changelog
 ---------
+
+3.1 - 2026-12-26
+~~~~~~~~~~~~~~~~
+
+- ``Base``:
+
+  - Speed up constructor from ~8ms to ~13µs by not copying or validating
+    bundled lexicons.
+  - Bug fix for lexicon validation for the ``record``, ``parameters``,
+    ``input``, ``output``, and ``message`` fields.
+
+- ``client``:
+
+  - Add ``set_user_agent`` to set the default ``User-Agent`` header for
+    all new ``Client``\ s.
+
+- ``Client``, ``Server``: don’t log credentials: ``Authorization``
+  headers, ``auth`` objects, or the inputs and outputs of
+  ``com.atproto.server.*`` and ``com.atproto.identity.signPlcOperation``
+  methods.
+- Updated bundled lexicons:
+
+  - ``app.bsky``, ``chat.bsky``, and ``network.bsky``, from
+    `bluesky-social/bsky@297ceac <https://github.com/bluesky-social/bsky/commit/297ceaccce68f93dcef1e2269eb5fca16bf7f2ed>`__.
+  - ``com.atproto`` and ``tools.ozone``, from
+    `bluesky-social/atproto@b43dd14 <https://github.com/bluesky-social/atproto/commit/b43dd14e0b1ca2aff9d6470d9a5d726c9be301fb>`__.
+
+.. _section-1:
 
 3.0 - 2026-10-18
 ~~~~~~~~~~~~~~~~
@@ -331,7 +366,7 @@ Changelog
   - `Spark Social <https://sprk.so/>`__ (``so.sprk``), from
     `sprksocial/server@3f4728d <https://github.com/sprksocial/server@3f4728db308b82ffa63a30cb28224af5beb406f6>`__.
 
-.. _section-1:
+.. _section-2:
 
 2.2 - 2026-06-29
 ~~~~~~~~~~~~~~~~
@@ -370,7 +405,7 @@ Changelog
   - `lexicon.community.* <https://lexicon.community/>`__ at
     `91c50cb <https://github.com/lexicon-community/lexicon/commit/91c50cbd84a9da8014332a6e37812c276889c8ac>`__
 
-.. _section-2:
+.. _section-3:
 
 2.1 - 2026-02-06
 ~~~~~~~~~~~~~~~~
@@ -396,7 +431,7 @@ Changelog
   - Ignore ``maxGraphemes`` on non-string fields.
   - Allow ``type: permission-set``.
 
-.. _section-3:
+.. _section-4:
 
 2.0 - 2025-09-13
 ~~~~~~~~~~~~~~~~
@@ -425,7 +460,7 @@ Non-breaking changes:
     than one connection to event stream subscription methods per client
     IP.
 
-.. _section-4:
+.. _section-5:
 
 1.1 - 2025-03-13
 ~~~~~~~~~~~~~~~~
@@ -461,7 +496,7 @@ Non-breaking changes:
     ``ValidationError``, ie ``err.args[1]``, as a dict of additional
     HTTP headers to return with the HTTP 400 response.
 
-.. _section-5:
+.. _section-6:
 
 1.0 - 2024-10-14
 ~~~~~~~~~~~~~~~~
@@ -485,7 +520,7 @@ Non-breaking changes:
 
   - Add ``status`` param to ``Redirect``.
 
-.. _section-6:
+.. _section-7:
 
 0.7 - 2024-06-24
 ~~~~~~~~~~~~~~~~
@@ -516,7 +551,7 @@ Non-breaking changes:
 - Update bundled ``app.bsky`` and ``com.atproto`` lexicons, as of
   `bluesky-social/atproto@15cc6ff37c326d5c186385037c4bfe8b60ea41b1 <https://github.com/bluesky-social/atproto/commit/15cc6ff37c326d5c186385037c4bfe8b60ea41b1>`__.
 
-.. _section-7:
+.. _section-8:
 
 0.6 - 2024-03-16
 ~~~~~~~~~~~~~~~~
@@ -527,7 +562,7 @@ Non-breaking changes:
 - Update bundled ``app.bsky`` and ``com.atproto`` lexicons, as of
   `bluesky-social/atproto@f45eef3 <https://github.com/bluesky-social/atproto/commit/f45eef3414f8827ba3a6958a7040c7e38bfd6282>`__.
 
-.. _section-8:
+.. _section-9:
 
 0.5 - 2023-12-10
 ~~~~~~~~~~~~~~~~
@@ -542,7 +577,7 @@ Non-breaking changes:
   - Bug fix: don’t infinite loop if ``refreshSession`` fails.
   - Other minor authentication bug fixes.
 
-.. _section-9:
+.. _section-10:
 
 0.4 - 2023-10-28
 ~~~~~~~~~~~~~~~~
@@ -582,7 +617,7 @@ Non-breaking changes:
   - Add the ``error`` field to the JSON response bodies for most error
     responses.
 
-.. _section-10:
+.. _section-11:
 
 0.3 - 2023-08-29
 ~~~~~~~~~~~~~~~~
@@ -594,7 +629,7 @@ Non-breaking changes:
 - Add new ``Server.register`` method for manually registering handlers.
 - Bug fix for server ``@method`` decorator.
 
-.. _section-11:
+.. _section-12:
 
 0.2 - 2023-03-13
 ~~~~~~~~~~~~~~~~
@@ -611,7 +646,7 @@ put more effort into matching and fully implementing them. Stay tuned!
   format <https://github.com/snarfed/atproto/commit/63b9873bb1699b6bce54e7a8d3db2fcbd2cfc5ab>`__.
   Original format is no longer supported.
 
-.. _section-12:
+.. _section-13:
 
 0.1 - 2022-12-13
 ~~~~~~~~~~~~~~~~

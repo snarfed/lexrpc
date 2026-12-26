@@ -20,7 +20,7 @@ include = ['lexrpc*']
 
 [project]
 name = 'lexrpc'
-version = '3.0'
+version = '3.1'
 authors = [
     { name='Ryan Barrett', email='lexrpc@ryanb.org' },
 ]
