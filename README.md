@@ -233,6 +233,8 @@ _Breaking changes:_
 
 _Non-breaking changes:_
 
+* `flask_server`: return HTTP 400, not 500, when a request's JSON input is malformed.
+
 
 ### 3.1 - 2026-12-26
 

@@ -104,8 +104,16 @@ class XrpcEndpoint(View):
         # prepare input
         in_encoding = lexicon.get('input', {}).get('encoding')
         if in_encoding in ('application/json', None):
-            input = (dag_json.decode(request.get_data(), dialect='atproto')
-                     if request.content_length else {})
+            input = {}
+            if data := request.get_data():
+                try:
+                    input = dag_json.decode(data, dialect='atproto')
+                # $link CIDs can raise all of these except RecursionError
+                except (LookupError, RecursionError, TypeError, ValueError) as e:
+                    return {
+                        'error': 'InvalidRequest',
+                        'message': f"Couldn't decode JSON input: {e}",
+                    }, 400, RESPONSE_HEADERS
         else:
             # binary
             if request.content_type != in_encoding:

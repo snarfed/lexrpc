@@ -364,6 +364,21 @@ class XrpcEndpointTest(TestCase):
             'in io.example.procedure, string foo with value `2`: has unexpected type int',
             resp.json['message'])
 
+    def test_procedure_malformed_json_input(self):
+        for body in (
+                b'nope',
+                b'{"foo":',
+                b'\xff',
+                b'{"foo": {"$link": "nope"}}',
+                b'{"foo": {"$link": 5}}',
+        ):
+            with self.subTest(body=body):
+                resp = self.client.post('/xrpc/io.example.procedure', data=body,
+                                        content_type='application/json')
+                self.assertEqual(400, resp.status_code, resp.get_data(as_text=True))
+                self.assertEqual('InvalidRequest', resp.json['error'])
+                self.assertEqual('*', resp.headers['Access-Control-Allow-Origin'])
+
     def test_query_bad_output(self):
         resp = self.client.get('/xrpc/io.example.query')
         self.assertEqual(400, resp.status_code)
