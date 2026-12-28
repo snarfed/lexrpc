@@ -539,6 +539,25 @@ class ClientTest(TestCase):
         self.assertEqual(output, got)
         self.assertEqual([auth], callback_got)
 
+    @patch('requests.Session.get')
+    def test_auth_refresh_token_then_request_fails(self, mock_get):
+        class TokenAuth(AuthBase):
+            token = 'before'
+
+        callback_got = []
+
+        def get(*args, **kwargs):
+            auth.token = 'after'
+            raise requests.ConnectionError('foo')
+
+        mock_get.side_effect = get
+
+        auth = TokenAuth()
+        client = Client(auth=auth, session_callback=callback_got.append)
+        with self.assertRaises(requests.ConnectionError):
+            client.com.atproto.server.describeServer()
+        self.assertEqual([auth], callback_got)
+
     @patch('requests.Session.post')
     def test_createSession_sets_session(self, mock_post):
         session = {

@@ -233,6 +233,7 @@ _Breaking changes:_
 
 _Non-breaking changes:_
 
+* `Client`: when `auth` refreshes its token but the request itself then fails, eg with a connection error, still call `session_callback` so that the new token isn't lost.
 * `flask_server`: return HTTP 400, not 500, when a request's JSON input is malformed.
 
 

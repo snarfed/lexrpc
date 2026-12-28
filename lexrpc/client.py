@@ -239,17 +239,19 @@ class Client(Base):
 
         if auth := requests_kwargs.get('auth'):
             orig_token = getattr(auth, 'token', None)
-        resp = fn(
-          url,
-          json=input if input and isinstance(input, dict) else None,
-          data=input if input and not isinstance(input, dict) else None,
-          headers=headers,
-          **requests_kwargs,
-        )
-
-        if (auth and self.session_callback
-                and getattr(auth, 'token', None) != orig_token):
-            self.session_callback(auth)
+        try:
+            resp = fn(
+              url,
+              json=input if input and isinstance(input, dict) else None,
+              data=input if input and not isinstance(input, dict) else None,
+              headers=headers,
+              **requests_kwargs,
+            )
+        finally:
+            # auth may have refreshed its token even if the request itself failed
+            if (auth and self.session_callback
+                    and getattr(auth, 'token', None) != orig_token):
+                self.session_callback(auth)
 
         output = resp.content
         content_type = resp.headers.get('Content-Type', '').split(';')[0]
