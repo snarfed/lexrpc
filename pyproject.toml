@@ -65,7 +65,6 @@ tests = [
 
 [tool.uv.sources]
 arroba =            { editable = true, path = "../arroba" }
-brevity =           { editable = true, path = "../brevity" }
 flask-gae-static =  { editable = true, path = "../flask-gae-static" }
 lexrpc =            { editable = true, path = "../lexrpc" }
 mf2util =           { editable = true, path = "../mf2util" }
